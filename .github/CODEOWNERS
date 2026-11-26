@@ -1,0 +1,27 @@
+# Estate API - CODEOWNERS
+
+# GitHub will notify these users when someone opens a pull request 
+# that modifies files in the following locations.
+
+# Skills & Documentation
+.github/skills/                @thanhdanh2604
+
+# Application Code
+app/                          @thanhdanh2604
+routes/                       @thanhdanh2604
+database/                     @thanhdanh2604
+
+# Configuration
+config/                       @thanhdanh2604
+
+# Root Files
+composer.json                 @thanhdanh2604
+.env.example                  @thanhdanh2604
+
+# Documentation
+*.md                          @thanhdanh2604
+
+# Testing
+tests/                        @thanhdanh2604
+phpunit.xml                   @thanhdanh2604
+postman_collection.json       @thanhdanh2604

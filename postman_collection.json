@@ -1,0 +1,291 @@
+{
+  "info": {
+    "_postman_id": "estate-api-collection",
+    "name": "Estate API",
+    "description": "Collection for Estate Management API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Estates",
+      "item": [
+        {
+          "name": "Get All Estates",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8000/api/v1/estates?per_page=10",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8000",
+              "path": ["api", "v1", "estates"],
+              "query": [
+                {
+                  "key": "per_page",
+                  "value": "10"
+                },
+                {
+                  "key": "property_type",
+                  "value": "apartment",
+                  "disabled": true
+                },
+                {
+                  "key": "district",
+                  "value": "Hoan Kiem",
+                  "disabled": true
+                },
+                {
+                  "key": "min_price",
+                  "value": "1000000000",
+                  "disabled": true
+                },
+                {
+                  "key": "max_price",
+                  "value": "5000000000",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Estate by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8000/api/v1/estates/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8000",
+              "path": ["api", "v1", "estates", "1"]
+            }
+          }
+        },
+        {
+          "name": "Create Estate",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"EST006\",\n  \"title\": \"New Apartment\",\n  \"property_type\": \"apartment\",\n  \"district\": \"Hoan Kiem\",\n  \"address\": \"999 Tran Hung Dao\",\n  \"price_vnd\": 2000000000,\n  \"area_m2\": 75.0,\n  \"bedrooms\": 2,\n  \"bathrooms\": 1,\n  \"status\": \"available\",\n  \"legal_status\": \"Full ownership\",\n  \"direction\": \"East\",\n  \"furnishing\": \"Full\",\n  \"latitude\": 21.0285,\n  \"longitude\": 105.8542,\n  \"description\": \"Nice apartment\",\n  \"listed_at\": \"2024-11-25\",\n  \"amenity_ids\": [1, 2, 3]\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8000/api/v1/estates",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8000",
+              "path": ["api", "v1", "estates"]
+            }
+          }
+        },
+        {
+          "name": "Update Estate",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"reserved\",\n  \"price_vnd\": 1950000000\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8000/api/v1/estates/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8000",
+              "path": ["api", "v1", "estates", "1"]
+            }
+          }
+        },
+        {
+          "name": "Delete Estate",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8000/api/v1/estates/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8000",
+              "path": ["api", "v1", "estates", "1"]
+            }
+          }
+        },
+        {
+          "name": "Estate Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8000/api/v1/estates/stats/overview",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8000",
+              "path": ["api", "v1", "estates", "stats", "overview"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Schools",
+      "item": [
+        {
+          "name": "Get All Schools",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8000/api/v1/schools?per_page=10",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8000",
+              "path": ["api", "v1", "schools"],
+              "query": [
+                {
+                  "key": "per_page",
+                  "value": "10"
+                },
+                {
+                  "key": "level",
+                  "value": "primary",
+                  "disabled": true
+                },
+                {
+                  "key": "district",
+                  "value": "Hoan Kiem",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get School by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8000/api/v1/schools/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8000",
+              "path": ["api", "v1", "schools", "1"]
+            }
+          }
+        },
+        {
+          "name": "Create School",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"New School\",\n  \"level\": \"primary\",\n  \"district\": \"Hoan Kiem\",\n  \"latitude\": 21.0300,\n  \"longitude\": 105.8550\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8000/api/v1/schools",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8000",
+              "path": ["api", "v1", "schools"]
+            }
+          }
+        },
+        {
+          "name": "School Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8000/api/v1/schools/stats/overview",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8000",
+              "path": ["api", "v1", "schools", "stats", "overview"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Amenities",
+      "item": [
+        {
+          "name": "Get All Amenities",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8000/api/v1/amenities?per_page=10",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8000",
+              "path": ["api", "v1", "amenities"],
+              "query": [
+                {
+                  "key": "per_page",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Amenity by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8000/api/v1/amenities/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8000",
+              "path": ["api", "v1", "amenities", "1"]
+            }
+          }
+        },
+        {
+          "name": "Create Amenity",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"cinema\",\n  \"name\": \"Cinema\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8000/api/v1/amenities",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8000",
+              "path": ["api", "v1", "amenities"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
