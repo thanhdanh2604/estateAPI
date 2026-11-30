@@ -6,25 +6,25 @@ use App\Http\Controllers\Api\EstateController;
 use App\Http\Controllers\Api\SchoolController;
 use App\Http\Controllers\Api\AmenityController;
 
-Route::prefix('api/v1')->group(function () {
+Route::prefix('v1')->group(function () {
     // Estates Routes
     Route::prefix('estates')->group(function () {
+        Route::get('/stats/overview', [EstateController::class, 'stats'])->name('estates.stats');
         Route::get('/', [EstateController::class, 'index'])->name('estates.index');
         Route::post('/', [EstateController::class, 'store'])->name('estates.store');
         Route::get('/{id}', [EstateController::class, 'show'])->name('estates.show');
         Route::put('/{id}', [EstateController::class, 'update'])->name('estates.update');
         Route::delete('/{id}', [EstateController::class, 'destroy'])->name('estates.destroy');
-        Route::get('/stats/overview', [EstateController::class, 'stats'])->name('estates.stats');
     });
 
     // Schools Routes
     Route::prefix('schools')->group(function () {
+        Route::get('/stats/overview', [SchoolController::class, 'stats'])->name('schools.stats');
         Route::get('/', [SchoolController::class, 'index'])->name('schools.index');
         Route::post('/', [SchoolController::class, 'store'])->name('schools.store');
         Route::get('/{id}', [SchoolController::class, 'show'])->name('schools.show');
         Route::put('/{id}', [SchoolController::class, 'update'])->name('schools.update');
         Route::delete('/{id}', [SchoolController::class, 'destroy'])->name('schools.destroy');
-        Route::get('/stats/overview', [SchoolController::class, 'stats'])->name('schools.stats');
     });
 
     // Amenities Routes
