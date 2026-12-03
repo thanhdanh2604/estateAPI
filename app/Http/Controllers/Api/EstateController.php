@@ -2,81 +2,35 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Models\Estate;
+use App\Services\EstateService;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use App\Http\Controllers\Controller;
 
 class EstateController extends Controller
 {
+    public function __construct(private readonly EstateService $estateService)
+    {
+    }
+
     /**
      * Get all estates with filters
      */
     public function index(Request $request): JsonResponse
     {
-        $query = Estate::query();
+        $filters = [];
 
-        // Filter by status
-        if ($request->has('status')) {
-            $query->byStatus($request->status);
+        foreach ([
+            'status', 'property_type', 'district', 'min_price', 'max_price',
+            'min_area', 'max_area', 'bedrooms', 'bathrooms', 'search',
+            'latitude', 'longitude', 'radius', 'sort_by', 'sort_order', 'per_page',
+        ] as $key) {
+            if ($request->has($key)) {
+                $filters[$key] = $request->get($key);
+            }
         }
 
-        // Filter by property type
-        if ($request->has('property_type')) {
-            $query->byPropertyType($request->property_type);
-        }
-
-        // Filter by district
-        if ($request->has('district')) {
-            $query->byDistrict($request->district);
-        }
-
-        // Filter by price range
-        if ($request->has('min_price') && $request->has('max_price')) {
-            $query->priceRange($request->min_price, $request->max_price);
-        }
-
-        // Filter by area range
-        if ($request->has('min_area') && $request->has('max_area')) {
-            $query->areaRange($request->min_area, $request->max_area);
-        }
-
-        // Filter by bedrooms
-        if ($request->has('bedrooms')) {
-            $query->where('bedrooms', $request->bedrooms);
-        }
-
-        // Filter by bathrooms
-        if ($request->has('bathrooms')) {
-            $query->where('bathrooms', $request->bathrooms);
-        }
-
-        // Search by keyword in title, address, or description
-        if ($request->has('search')) {
-            $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('title', 'like', "%{$search}%")
-                  ->orWhere('address', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%");
-            });
-        }
-
-        // Nearby search
-        if ($request->has('latitude') && $request->has('longitude')) {
-            $radius = $request->get('radius', 5);
-            $query->nearby($request->latitude, $request->longitude, $radius);
-        }
-
-        // Sorting
-        $sortBy = $request->get('sort_by', 'listed_at');
-        $sortOrder = $request->get('sort_order', 'desc');
-        $query->orderBy($sortBy, $sortOrder);
-
-        // Pagination
-        $perPage = $request->get('per_page', 15);
-        $estates = $query->paginate($perPage);
-
-        return response()->json($estates);
+        return response()->json($this->estateService->paginate($filters));
     }
 
     /**
@@ -84,7 +38,7 @@ class EstateController extends Controller
      */
     public function show($id): JsonResponse
     {
-        $estate = Estate::with(['amenities', 'schools'])->find($id);
+        $estate = $this->estateService->find((int) $id);
 
         if (!$estate) {
             return response()->json(['error' => 'Estate not found'], 404);
@@ -123,23 +77,7 @@ class EstateController extends Controller
             'schools.*.distance_km' => 'numeric|min:0',
         ]);
 
-        $estate = Estate::create($validated);
-
-        // Attach amenities
-        if (!empty($validated['amenity_ids'])) {
-            $estate->amenities()->attach($validated['amenity_ids']);
-        }
-
-        // Attach schools with distance
-        if (!empty($validated['schools'])) {
-            $schoolsData = [];
-            foreach ($validated['schools'] as $school) {
-                $schoolsData[$school['id']] = ['distance_km' => $school['distance_km']];
-            }
-            $estate->schools()->attach($schoolsData);
-        }
-
-        return response()->json($estate->load(['amenities', 'schools']), 201);
+        return response()->json($this->estateService->create($validated), 201);
     }
 
     /**
@@ -147,7 +85,7 @@ class EstateController extends Controller
      */
     public function update(Request $request, $id): JsonResponse
     {
-        $estate = Estate::find($id);
+        $estate = $this->estateService->find((int) $id);
 
         if (!$estate) {
             return response()->json(['error' => 'Estate not found'], 404);
@@ -178,23 +116,12 @@ class EstateController extends Controller
             'schools.*.distance_km' => 'numeric|min:0',
         ]);
 
-        $estate->update($validated);
-
-        // Update amenities
-        if ($request->has('amenity_ids')) {
-            $estate->amenities()->sync($validated['amenity_ids']);
-        }
-
-        // Update schools
-        if ($request->has('schools')) {
-            $schoolsData = [];
-            foreach ($validated['schools'] as $school) {
-                $schoolsData[$school['id']] = ['distance_km' => $school['distance_km']];
-            }
-            $estate->schools()->sync($schoolsData);
-        }
-
-        return response()->json($estate->load(['amenities', 'schools']));
+        return response()->json($this->estateService->update(
+            $estate,
+            $validated,
+            $request->has('amenity_ids'),
+            $request->has('schools')
+        ), 200);
     }
 
     /**
@@ -202,13 +129,13 @@ class EstateController extends Controller
      */
     public function destroy($id): JsonResponse
     {
-        $estate = Estate::find($id);
+        $estate = $this->estateService->find((int) $id);
 
         if (!$estate) {
             return response()->json(['error' => 'Estate not found'], 404);
         }
 
-        $estate->delete();
+        $this->estateService->delete($estate);
 
         return response()->json(['message' => 'Estate deleted successfully']);
     }
@@ -218,19 +145,6 @@ class EstateController extends Controller
      */
     public function stats(): JsonResponse
     {
-        return response()->json([
-            'total_estates' => Estate::count(),
-            'available' => Estate::byStatus('available')->count(),
-            'reserved' => Estate::byStatus('reserved')->count(),
-            'sold' => Estate::byStatus('sold')->count(),
-            'by_property_type' => Estate::selectRaw('property_type, count(*) as count')
-                ->groupBy('property_type')
-                ->get(),
-            'by_district' => Estate::selectRaw('district, count(*) as count')
-                ->groupBy('district')
-                ->get(),
-            'average_price' => Estate::avg('price_vnd'),
-            'average_area' => Estate::avg('area_m2'),
-        ]);
+        return response()->json($this->estateService->stats());
     }
 }
