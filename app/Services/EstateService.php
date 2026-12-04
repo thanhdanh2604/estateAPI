@@ -23,8 +23,11 @@ class EstateService
             $query->byDistrict($filters['district']);
         }
 
-        if (array_key_exists('min_price', $filters) && array_key_exists('max_price', $filters)) {
-            $query->priceRange($filters['min_price'], $filters['max_price']);
+       if (isset($filters['min_price'])) {
+            $query->where('price_vnd', '>=', $filters['min_price']);
+        }
+        if (isset($filters['max_price'])) {
+            $query->where('price_vnd', '<=', $filters['max_price']);
         }
 
         if (array_key_exists('min_area', $filters) && array_key_exists('max_area', $filters)) {

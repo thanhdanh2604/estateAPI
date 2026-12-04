@@ -20,3 +20,17 @@ Route::get('/api-docs', function () {
         ]
     ]);
 });
+Route::get('/test', function () {
+    $tool = app(\App\AI\Tools\SearchEstatesTool::class);
+
+    $result = $tool->execute([
+        'property_type' => 'apartment',
+        'district' => 'quan_7',
+        'min_price' => null,
+        'max_price' => 3000000000,
+        'bedrooms' => 2,
+        'requested_count' => 5,
+    ]);
+
+    dd($result);
+});
